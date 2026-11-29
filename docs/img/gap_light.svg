@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 310" width="560" height="310" role="img" aria-label="AutoGluon lead over the hand-built model by training size, regression and classification">
+<title>AutoGluon's lead over the hand-built model shrinks as data grows</title>
+<text x="16.0" y="22.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="600">AutoGluon's lead over the hand-built model</text>
+<text x="16.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">% better, by training rows. A lead of 2% or more with an interval excluding zero is real.</text>
+<text x="16.0" y="66.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Regression (MAE)</text>
+<line x1="46" y1="236.0" x2="266" y2="236.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="40.0" y="240.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">0%</text>
+<line x1="46" y1="186.0" x2="266" y2="186.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="40.0" y="190.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">2%</text>
+<line x1="46" y1="136.0" x2="266" y2="136.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="40.0" y="140.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">4%</text>
+<line x1="46" y1="86.0" x2="266" y2="86.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="40.0" y="90.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">6%</text>
+<path d="M61.5,236.0V125.7Q61.5,121.7 65.5,121.7H81.5Q85.5,121.7 85.5,125.7V236.0Z" fill="#257de0"><title>10k rows: AutoGluon ahead by 4.6% (real gain)</title></path>
+<text x="73.5" y="115.7" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">4.6%</text>
+<text x="73.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">10k</text>
+<text x="73.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#006c10" text-anchor="middle" font-weight="600">real</text>
+<path d="M116.5,236.0V179.1Q116.5,175.1 120.5,175.1H136.5Q140.5,175.1 140.5,179.1V236.0Z" fill="#257de0"><title>100k rows: AutoGluon ahead by 2.4% (real gain)</title></path>
+<text x="128.5" y="169.1" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2.4%</text>
+<text x="128.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">100k</text>
+<text x="128.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#006c10" text-anchor="middle" font-weight="600">real</text>
+<path d="M171.5,236.0V200.1Q171.5,196.1 175.5,196.1H191.5Q195.5,196.1 195.5,200.1V236.0Z" fill="#257de0"><title>1M rows: AutoGluon ahead by 1.6% (tie under the 2% rule)</title></path>
+<text x="183.5" y="190.1" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1.6%</text>
+<text x="183.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">1M</text>
+<text x="183.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">tie</text>
+<path d="M226.5,236.0V203.7Q226.5,199.7 230.5,199.7H246.5Q250.5,199.7 250.5,203.7V236.0Z" fill="#257de0"><title>10M rows: AutoGluon ahead by 1.5% (tie under the 2% rule)</title></path>
+<text x="238.5" y="193.7" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1.5%</text>
+<text x="238.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">10M</text>
+<text x="238.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">tie</text>
+<line x1="46" y1="186.0" x2="266" y2="186.0" stroke="#666666" stroke-width="1"/>
+<text x="266.0" y="181.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">2% threshold</text>
+<line x1="46" y1="236" x2="266" y2="236" stroke="#c2c2c2" stroke-width="1"/>
+<text x="282.0" y="66.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Classification (PR-AUC)</text>
+<line x1="312" y1="236.0" x2="532" y2="236.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="306.0" y="240.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">0%</text>
+<line x1="312" y1="198.5" x2="532" y2="198.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="306.0" y="202.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">5%</text>
+<line x1="312" y1="161.0" x2="532" y2="161.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="306.0" y="165.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">10%</text>
+<line x1="312" y1="123.5" x2="532" y2="123.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="306.0" y="127.5" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">15%</text>
+<line x1="312" y1="86.0" x2="532" y2="86.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="306.0" y="90.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">20%</text>
+<path d="M327.5,236.0V113.6Q327.5,109.6 331.5,109.6H347.5Q351.5,109.6 351.5,113.6V236.0Z" fill="#257de0"><title>10k rows: AutoGluon ahead by 16.9% (real gain)</title></path>
+<text x="339.5" y="103.6" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">16.9%</text>
+<text x="339.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">10k</text>
+<text x="339.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#006c10" text-anchor="middle" font-weight="600">real</text>
+<path d="M382.5,236.0V201.9Q382.5,197.9 386.5,197.9H402.5Q406.5,197.9 406.5,201.9V236.0Z" fill="#257de0"><title>100k rows: AutoGluon ahead by 5.1% (real gain)</title></path>
+<text x="394.5" y="191.9" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">5.1%</text>
+<text x="394.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">100k</text>
+<text x="394.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#006c10" text-anchor="middle" font-weight="600">real</text>
+<path d="M437.5,236.0V232.6Q437.5,229.2 440.9,229.2H458.1Q461.5,229.2 461.5,232.6V236.0Z" fill="#257de0"><title>1M rows: AutoGluon ahead by 0.9% (tie under the 2% rule)</title></path>
+<text x="449.5" y="223.2" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">0.9%</text>
+<text x="449.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">1M</text>
+<text x="449.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">tie</text>
+<path d="M492.5,236.0V232.2Q492.5,228.4 496.3,228.4H512.7Q516.5,228.4 516.5,232.2V236.0Z" fill="#257de0"><title>10M rows: AutoGluon ahead by 1.0% (tie under the 2% rule)</title></path>
+<text x="504.5" y="222.4" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">1.0%</text>
+<text x="504.5" y="254.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">10M</text>
+<text x="504.5" y="270.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">tie</text>
+<line x1="312" y1="221.0" x2="532" y2="221.0" stroke="#666666" stroke-width="1"/>
+<text x="532.0" y="216.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="end" font-weight="normal">2% threshold</text>
+<line x1="312" y1="236" x2="532" y2="236" stroke="#c2c2c2" stroke-width="1"/>
+</svg>

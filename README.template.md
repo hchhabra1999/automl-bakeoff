@@ -4,7 +4,17 @@
 
 A reproducible benchmark of **Vertex AI AutoML**, **BigQuery ML**, **AutoGluon** and a **hand-built scikit-learn workflow** on three tasks (forecasting, regression, classification), from **10 thousand to 10 million rows of real NYC taxi data**, followed by an MLOps layer on Google Cloud (pipelines, registry, drift monitoring, Terraform).
 
-**Jump to:** [The problem](#the-problem) · [What was compared](#what-was-compared) · [Key findings](#key-findings) · [Results](#results) · [Decision guide](#decision-guide) · [Hypotheses](#hypotheses-fixed-before-any-result) · [Gaps and limits](#gaps-and-limits) · [Phase 1 and MLOps](#phase-1-and-the-mlops-layer) · [Reproduce](#reproduce) · [Repo map](#repository-map)
+{{KPI}}
+
+<p align="center">
+  <a href="#the-problem"><img alt="The problem" src="https://img.shields.io/badge/-The%20problem-0969da?style=flat-square"></a>
+  <a href="#key-findings"><img alt="Key findings" src="https://img.shields.io/badge/-Key%20findings-0969da?style=flat-square"></a>
+  <a href="#results"><img alt="Results" src="https://img.shields.io/badge/-Results-0969da?style=flat-square"></a>
+  <a href="#decision-guide"><img alt="Decision guide" src="https://img.shields.io/badge/-Decision%20guide-0969da?style=flat-square"></a>
+  <a href="#hypotheses-fixed-before-any-result"><img alt="Hypotheses" src="https://img.shields.io/badge/-Hypotheses-0969da?style=flat-square"></a>
+  <a href="#gaps-and-limits"><img alt="Gaps and limits" src="https://img.shields.io/badge/-Gaps%20and%20limits-6e7781?style=flat-square"></a>
+  <a href="#reproduce"><img alt="Reproduce" src="https://img.shields.io/badge/-Reproduce-1a7f37?style=flat-square"></a>
+</p>
 
 > [!TIP]
 > **The one-line answer.** On small tabular data and on forecasting, **AutoGluon** gives the best accuracy for almost no money. As data grows to 1M rows and beyond, a **hand-built gradient-boosting model** is within about 1.5% of it at a fraction of the time and memory. **Vertex AI AutoML** is strong on small data but fades with size, and it never justified its roughly $22 and two hours per run on accuracy alone. **BigQuery ML** is cheap and flat in cost, and also flat (and lowest) in accuracy.
@@ -16,6 +26,8 @@ A reproducible benchmark of **Vertex AI AutoML**, **BigQuery ML**, **AutoGluon**
 - **Paying for managed AutoML did not buy accuracy.** Vertex AI beat the hand-built model at 10k and 100k rows but tied or trailed it from 1M, and its forecaster was the weakest of four at every size.
 - **Cost is not proportional to data.** BigQuery ML billed $2 to $6 per run from 10k to 10M rows (list price).
 - **Fairness matters.** Every contender used the same training samples, the same fixed test set and the same scorer. Differences were judged by a paired bootstrap with a pre-registered 2% rule.
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## The problem
 
@@ -29,6 +41,8 @@ The project also exists to build hands-on, reproducible depth in classical ML, G
 |---|---|---|
 | **Phase 1** | Small synthetic data (`thelook_ecommerce`) | Benchmark of the four approaches on two tasks, then the winner shipped through an automated Vertex AI pipeline with registry, serving and drift monitoring |
 | **Phase 2** (the main result here) | **Real NYC taxi data**, 10k to 10M rows | A scaling study on three tasks, with a decision rule and hypotheses fixed **before** any result existed |
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## What was compared
 
@@ -64,6 +78,8 @@ The project also exists to build hands-on, reproducible depth in classical ML, G
 - **Known asymmetries we could not remove** (also listed under [Gaps and limits](#gaps-and-limits)): Vertex fits on 80% of the rows it is given; budgets differ by design; Vertex's forecaster is trained once while the others refit per window; losses differ (Vertex and AutoGluon optimise MAE and PR-AUC directly).
 
 </details>
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## Key findings
 
@@ -117,9 +133,33 @@ Predicting the mean gives MAE 8.9 against 3.2 for the best model, and a plain se
 
 </details>
 
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
+
 ## Results
 
 > The same numbers, with hover tooltips, a legend and a table view for every chart, are in the **interactive report: [`docs/scaling_report.html`](docs/scaling_report.html)**. See [Viewing the interactive report](#viewing-the-interactive-report).
+
+### Who wins where, at a glance
+
+{{HEATMAP}}
+
+### Charts
+
+**Does AutoML's edge survive as data grows?**
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/gap_dark.svg"><img alt="AutoGluon's lead over the hand-built model shrinks as data grows, regression and classification" src="docs/img/gap_light.svg" width="640"></picture>
+</p>
+
+**Accuracy as data grows** (open an SVG directly and hover a point for its value and interval)
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/scaling_reg_dark.svg"><img alt="Regression MAE by training rows" src="docs/img/scaling_reg_light.svg" width="49%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/scaling_clf_dark.svg"><img alt="Classification PR-AUC by training rows" src="docs/img/scaling_clf_light.svg" width="49%"></picture>
+</p>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/scaling_fc_dark.svg"><img alt="Forecasting WAPE by number of series" src="docs/img/scaling_fc_light.svg" width="49%"></picture>
+</p>
 
 ### Head-to-head at 1M training rows
 
@@ -168,6 +208,8 @@ Each cell is regression / classification. Costs are estimates, not invoices: Ver
 
 The whole 15-cell AutoGluon VM run was booked at about $2.78. Total cost of the project was about ₹24,000 (roughly $275) of Google Cloud trial credit across both phases, mostly Vertex AI training runs.
 
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
+
 ## Decision guide
 
 | Your situation | Prefer | Why |
@@ -177,6 +219,36 @@ The whole 15-cell AutoGluon VM run was booked at about $2.78. Total cost of the 
 | Many daily time series with strong seasonality | **AutoGluon time series** | Best at 10, 30 and 95 series. Hand-built is second; BigQuery ML ARIMA_PLUS is a cheap third (about $0.02). |
 | Data already in BigQuery, SQL-only team | **BigQuery ML** | Flat low cost, lowest tabular accuracy. Accept the trade. |
 | You need managed endpoints, a registry and pipelines | **Vertex AI**, for the platform | Not for accuracy: it matched AutoGluon on small tabular data but trailed it at 1M and on forecasting. |
+
+**Or follow the flowchart:**
+
+```mermaid
+flowchart TD
+    START(["What do you need to predict?"]) --> Q1{"Many daily time series?"}
+    Q1 -- "Yes" --> FC["AutoGluon time series<br/>best at 10, 30 and 95 series"]
+    FC --> FC2{"SQL-only team, data already in BigQuery?"}
+    FC2 -- "Yes" --> FC3["BigQuery ML ARIMA_PLUS<br/>cheap, about 2 cents"]
+    Q1 -- "No, tabular" --> Q2{"How many training rows?"}
+    Q2 -- "Up to about 100k" --> T1["AutoGluon<br/>real wins, minutes, no cloud bill"]
+    Q2 -- "1M or more" --> T2["Hand-built boosting<br/>within about 1.5 percent, 15 to 20 times faster"]
+    T2 --> T3{"Need the last 1 percent?"}
+    T3 -- "Yes" --> T4["AutoGluon"]
+    START --> Q3{"Need managed endpoints, registry and pipelines?"}
+    Q3 -- "Yes" --> V["Vertex AI, for the platform<br/>not for accuracy"]
+    START --> Q4{"Everything must stay in BigQuery SQL?"}
+    Q4 -- "Yes" --> BQ["BigQuery ML<br/>flat cost, lowest tabular accuracy"]
+    classDef ag fill:#257de0,stroke:#257de0,color:#ffffff
+    classDef hb fill:#f47230,stroke:#f47230,color:#ffffff
+    classDef vx fill:#00b894,stroke:#00b894,color:#ffffff
+    classDef bq fill:#f2a600,stroke:#f2a600,color:#000000
+    class FC,T1,T4 ag
+    class T2 hb
+    class V vx
+    class BQ,FC3 bq
+```
+
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## Hypotheses (fixed before any result)
 
@@ -188,6 +260,8 @@ The whole 15-cell AutoGluon VM run was booked at about $2.78. Total cost of the 
 | H4 | BigQuery ML cost grows about linearly and passes the others by 1M rows | **Not supported.** Cost stayed flat from 10k to 10M rows. |
 | H5 | The hand-built workflow runs out of 16 GB between 10M rows and 260+ series | **Not reached.** It peaked at 3.3 GB at 10M rows. AutoGluon needed 14.8 to 16.6 GB at 10M. |
 
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
+
 ## Viewing the interactive report
 
 GitHub shows `.html` files as source, not as a page. Two easy ways to see it rendered:
@@ -196,6 +270,8 @@ GitHub shows `.html` files as source, not as a page. Two easy ways to see it ren
 2. **Locally:** open `docs/scaling_report.html` in any browser (it is one self-contained file with no network dependencies).
 
 It contains the problem statement, the key findings, the decision table, and charts for the shrinking-edge result, the 1M head-to-head, the scaling curves and the cost table, each with a table view.
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## Gaps and limits
 
@@ -212,6 +288,8 @@ Read these before trusting any number.
 - **Effort was not measured.** The original plan also called for lines of code and feature-engineering effort per contender; phase 2 compares accuracy, time, memory and cost only.
 - **Costs are estimates.** Vertex and AutoGluon figures are planning numbers, and BigQuery ML is at list price. The billing console is the source of truth.
 - **Not re-run in phase 2:** calibration, lift, explainability and error slices (phase 1 has them for its two tasks).
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## Phase 1 and the MLOps layer
 
@@ -280,6 +358,8 @@ flowchart LR
 
 </details>
 
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
+
 ## Repository map
 
 ```
@@ -298,6 +378,8 @@ results/        generated outputs (git-ignored; regenerate with the commands bel
 ```
 
 Start with [`docs/guide.md`](docs/guide.md) for the full practitioner guide, and [`docs/study_plan.md`](docs/study_plan.md) for the hypotheses and decision rules written before the results.
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
 
 ## Reproduce
 

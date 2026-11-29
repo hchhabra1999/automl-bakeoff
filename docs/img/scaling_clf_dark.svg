@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="Classification PR-AUC by training rows for four contenders">
+<title>Classification PR-AUC by training rows for four contenders</title>
+<text x="16.0" y="22.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#efefef" text-anchor="start" font-weight="600">Classification: low-tip detection</text>
+<text x="16.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="normal">PR-AUC, higher is better</text>
+<line x1="16.0" y1="60.0" x2="34.0" y2="60.0" stroke="#338ced" stroke-width="2" stroke-linecap="round"/><text x="40.0" y="64.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="normal">AutoGluon</text><line x1="118.3" y1="60.0" x2="136.3" y2="60.0" stroke="#e76624" stroke-width="2" stroke-linecap="round"/><text x="142.3" y="64.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="normal">Hand-built ML</text><line x1="247.4" y1="60.0" x2="265.4" y2="60.0" stroke="#00a888" stroke-width="2" stroke-linecap="round"/><text x="271.4" y="64.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="normal">Vertex AI AutoML</text><line x1="396.6" y1="60.0" x2="414.6" y2="60.0" stroke="#d28e05" stroke-width="2" stroke-linecap="round"/><text x="420.6" y="64.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="start" font-weight="normal">BigQuery ML</text>
+<line x1="54" y1="294.0" x2="544" y2="294.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="298.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.240</text>
+<line x1="54" y1="259.0" x2="544" y2="259.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="263.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.260</text>
+<line x1="54" y1="224.0" x2="544" y2="224.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="228.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.280</text>
+<line x1="54" y1="189.0" x2="544" y2="189.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="193.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.300</text>
+<line x1="54" y1="154.0" x2="544" y2="154.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="158.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.320</text>
+<line x1="54" y1="119.0" x2="544" y2="119.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="123.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.340</text>
+<line x1="54" y1="84.0" x2="544" y2="84.0" stroke="#30363d" stroke-width="1"/>
+<text x="46.0" y="88.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#9c9c9c" text-anchor="end" font-weight="normal">0.360</text>
+<line x1="54" y1="294" x2="544" y2="294" stroke="#484f58" stroke-width="1"/>
+<text x="115.2" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="normal">10k</text>
+<text x="237.8" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="normal">100k</text>
+<text x="360.2" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="normal">1M</text>
+<text x="482.8" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="normal">10M</text>
+<path d="M115.2,202.7L237.8,169.4L360.2,141.6L482.8,124.1" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M115.2,276.5L237.8,195.7L360.2,146.7L482.8,130.0" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M115.2,189.7L237.8,170.1L360.2,148.2" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M115.2,214.6L237.8,188.5L360.2,183.8L482.8,181.3" fill="none" stroke="#d28e05" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="115.2" cy="202.7" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"><title>AutoGluon, 10k: 0.2922 (95% interval 0.2886 to 0.2963)</title></circle>
+<circle cx="237.8" cy="169.4" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"><title>AutoGluon, 100k: 0.3112 (95% interval 0.3074 to 0.3154)</title></circle>
+<circle cx="360.2" cy="141.6" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"><title>AutoGluon, 1M: 0.3271 (95% interval 0.3227 to 0.3316)</title></circle>
+<circle cx="482.8" cy="124.1" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"><title>AutoGluon, 10M: 0.3371 (95% interval 0.3333 to 0.3416)</title></circle>
+<circle cx="115.2" cy="276.5" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"><title>Hand-built ML, 10k: 0.2500 (95% interval 0.2477 to 0.2536)</title></circle>
+<circle cx="237.8" cy="195.7" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"><title>Hand-built ML, 100k: 0.2962 (95% interval 0.2932 to 0.3005)</title></circle>
+<circle cx="360.2" cy="146.7" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"><title>Hand-built ML, 1M: 0.3241 (95% interval 0.3208 to 0.3285)</title></circle>
+<circle cx="482.8" cy="130.0" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"><title>Hand-built ML, 10M: 0.3337 (95% interval 0.3300 to 0.3382)</title></circle>
+<circle cx="115.2" cy="189.7" r="4.5" fill="#00a888" stroke="#0d1117" stroke-width="2"><title>Vertex AI AutoML, 10k: 0.2996 (95% interval 0.2961 to 0.3034)</title></circle>
+<circle cx="237.8" cy="170.1" r="4.5" fill="#00a888" stroke="#0d1117" stroke-width="2"><title>Vertex AI AutoML, 100k: 0.3108 (95% interval 0.3074 to 0.3153)</title></circle>
+<circle cx="360.2" cy="148.2" r="4.5" fill="#00a888" stroke="#0d1117" stroke-width="2"><title>Vertex AI AutoML, 1M: 0.3233 (95% interval 0.3196 to 0.3276)</title></circle>
+<circle cx="115.2" cy="214.6" r="4.5" fill="#d28e05" stroke="#0d1117" stroke-width="2"><title>BigQuery ML, 10k: 0.2854 (95% interval 0.2826 to 0.2891)</title></circle>
+<circle cx="237.8" cy="188.5" r="4.5" fill="#d28e05" stroke="#0d1117" stroke-width="2"><title>BigQuery ML, 100k: 0.3003 (95% interval 0.2971 to 0.3049)</title></circle>
+<circle cx="360.2" cy="183.8" r="4.5" fill="#d28e05" stroke="#0d1117" stroke-width="2"><title>BigQuery ML, 1M: 0.3030 (95% interval 0.2995 to 0.3073)</title></circle>
+<circle cx="482.8" cy="181.3" r="4.5" fill="#d28e05" stroke="#0d1117" stroke-width="2"><title>BigQuery ML, 10M: 0.3044 (95% interval 0.3009 to 0.3090)</title></circle>
+</svg>

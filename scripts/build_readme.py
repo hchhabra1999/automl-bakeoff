@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-S = ROOT / "results" / "study"
+S = ROOT / "results" / "study" if (ROOT / "results" / "study" / "scaling_tabular.csv").exists() else ROOT / "docs" / "data"
 SIZES = ["10k", "100k", "1m", "10m"]
 SIZE_LABEL = {"10k": "10k", "100k": "100k", "1m": "1M", "10m": "10M"}
 MAIN = ["autogluon", "traditional", "vertex_automl", "bqml"]
@@ -163,6 +163,53 @@ def coverage(tab: pd.DataFrame, fc: pd.DataFrame) -> str:
     return "\n".join(out)
 
 
+def heatmap(tab: pd.DataFrame, fc: pd.DataFrame, pr: pd.DataFrame) -> str:
+    """Who wins where: one cell per contender and scenario, coloured by the gap to the best and the paired-test verdict."""
+    cols = ([("reg", s, f"R {SIZE_LABEL[s]}") for s in SIZES] + [("clf", s, f"C {SIZE_LABEL[s]}") for s in SIZES]
+            + [("fc", str(n), f"F {n}") for n in (10, 30, 95)])
+    higher = {"reg": False, "clf": True, "fc": False}
+
+    def value(task, size, k):
+        if task == "fc":
+            r = fc[(fc["contender"] == k) & (fc["size"] == int(size))]
+            return None if r.empty else float(r.iloc[0]["wape"])
+        r = tab[(tab["task"] == task) & (tab["contender"] == k) & (tab["size"] == size)]
+        return None if r.empty else float(r.iloc[0]["mae" if task == "reg" else "pr_auc"])
+    grid_ = {}
+    for task, size, _ in cols:
+        vals = {k: value(task, size, k) for k in MAIN}
+        present = {k: v for k, v in vals.items() if v is not None}
+        best_k = (max if higher[task] else min)(present, key=present.get)
+        cells = {}
+        for k in MAIN:
+            v = vals[k]
+            if v is None:
+                cells[k] = "⬜"
+            elif k == best_k:
+                cells[k] = "🥇"
+            else:
+                gap = abs(v - present[best_k]) / present[best_k] * 100
+                tie = verdict_vs(pr, task, size, best_k, k) == "tie"
+                num = f"{gap:.1f}%" if gap < 10 else f"{gap:.0f}%"
+                cells[k] = f"🟩 {num}" if tie else (f"🟨 {num}" if gap < 10 else f"🟥 {num}")
+        grid_[(task, size)] = cells
+    out = ["| Contender | " + " | ".join(c[2] for c in cols) + " |", "|---|" + ":-:|" * len(cols)]
+    for k in MAIN:
+        out.append(f"| {NAME[k]} | " + " | ".join(grid_[(t, s)][k] for t, s, _ in cols) + " |")
+    out.append("")
+    out.append("`R` regression (training rows) · `C` classification (training rows) · `F` forecasting (series).  ")
+    out.append("🥇 best · 🟩 statistically tied with the best (under the 2% rule) · 🟨 real gap under 10% · 🟥 real gap of 10% or more · ⬜ not run.  ")
+    out.append("The number is the gap to the best result, as a percentage of that result.")
+    return "\n".join(out)
+
+
+def kpi(tab: pd.DataFrame, fc: pd.DataFrame, pr: pd.DataFrame) -> str:
+    cells = int(tab["contender"].isin(MAIN).sum() + fc["contender"].isin(MAIN).sum())
+    items = [("4", "contenders"), ("3", "tasks"), ("10 → 10M", "training rows"), (str(cells), "contender-cells scored"),
+             (str(len(pr)), "paired tests"), ("5", "pre-registered hypotheses")]
+    return ("| " + " | ".join(f"**{v}**" for v, _ in items) + " |\n|" + ":-:|" * len(items) + "\n| " + " | ".join(lbl for _, lbl in items) + " |")
+
+
 def main() -> None:
     tab, fc, pr = load()
     reg = h2h(tab_rows(tab, "reg", "1m", "mae", [*MAIN, "autogluon_best"]), "reg", "1m", "MAE (min)", False, 3, True, pr)
@@ -173,19 +220,25 @@ def main() -> None:
     fcq = h2h(fcr, "fc", "95", "WAPE", False, 4, False, pr)
     fills = {"{{H2H_REG}}": reg, "{{H2H_CLF}}": clf, "{{H2H_FC}}": fcq,
              "{{GRID_REG}}": grid(tab, "reg", "mae", False, 3), "{{GRID_CLF}}": grid(tab, "clf", "pr_auc", True, 3), "{{GRID_FC}}": fc_grid(fc),
-             "{{GAP}}": gap_table(pr), "{{COST}}": cost_table(tab), "{{COVERAGE}}": coverage(tab, fc)}
+             "{{GAP}}": gap_table(pr), "{{COST}}": cost_table(tab), "{{COVERAGE}}": coverage(tab, fc),
+             "{{HEATMAP}}": heatmap(tab, fc, pr), "{{KPI}}": kpi(tab, fc, pr)}
     text = (ROOT / "README.template.md").read_text()
     for k, v in fills.items():
         assert k in text, f"placeholder {k} missing from README.template.md"
         text = text.replace(k, v)
     assert "{{" not in text, "unfilled placeholder left in README"
     (ROOT / "README.md").write_text(text)
-    # publish report assets (results/ is git-ignored)
-    (ROOT / "docs" / "data").mkdir(exist_ok=True)
-    for f in ("scaling_tabular.csv", "scaling_forecast.csv", "paired_tests.csv"):
-        shutil.copy(S / f, ROOT / "docs" / "data" / f)
-    shutil.copy(ROOT / "results" / "scaling_report.html", ROOT / "docs" / "scaling_report.html")
-    print("README.md built; docs/scaling_report.html and docs/data/*.csv refreshed")
+    # charts (SVG, light and dark) and report assets; results/ is git-ignored, docs/ is what gets published
+    from charts import write_all
+    written = write_all(ROOT / "docs" / "img", tab, fc, pr)
+    if S != ROOT / "docs" / "data":
+        (ROOT / "docs" / "data").mkdir(exist_ok=True)
+        for f in ("scaling_tabular.csv", "scaling_forecast.csv", "paired_tests.csv"):
+            shutil.copy(S / f, ROOT / "docs" / "data" / f)
+    report = ROOT / "results" / "scaling_report.html"
+    if report.exists():
+        shutil.copy(report, ROOT / "docs" / "scaling_report.html")
+    print(f"README.md built; {len(written)} charts written to docs/img; report assets refreshed when results/ is present")
 
 
 if __name__ == "__main__":
