@@ -1,0 +1,463 @@
+{
+  "components": {
+    "comp-gate": {
+      "executorLabel": "exec-gate",
+      "inputDefinitions": {
+        "parameters": {
+          "margin": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "model_name": {
+            "parameterType": "STRING"
+          },
+          "new_pr_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "project": {
+            "parameterType": "STRING"
+          },
+          "region": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "parameters": {
+          "champion_pr_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "promote": {
+            "parameterType": "BOOLEAN"
+          },
+          "reason": {
+            "parameterType": "STRING"
+          }
+        }
+      }
+    },
+    "comp-register": {
+      "executorLabel": "exec-register",
+      "inputDefinitions": {
+        "artifacts": {
+          "model": {
+            "artifactType": {
+              "schemaTitle": "system.Model",
+              "schemaVersion": "0.0.1"
+            }
+          }
+        },
+        "parameters": {
+          "model_name": {
+            "parameterType": "STRING"
+          },
+          "pr_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "project": {
+            "parameterType": "STRING"
+          },
+          "promote": {
+            "parameterType": "BOOLEAN"
+          },
+          "reason": {
+            "parameterType": "STRING"
+          },
+          "region": {
+            "parameterType": "STRING"
+          },
+          "roc_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "serving_image": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "parameters": {
+          "Output": {
+            "parameterType": "STRING"
+          }
+        }
+      }
+    },
+    "comp-train": {
+      "executorLabel": "exec-train",
+      "inputDefinitions": {
+        "parameters": {
+          "dataset": {
+            "parameterType": "STRING"
+          },
+          "project": {
+            "parameterType": "STRING"
+          },
+          "table": {
+            "parameterType": "STRING"
+          },
+          "train_end": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "artifacts": {
+          "metrics": {
+            "artifactType": {
+              "schemaTitle": "system.Metrics",
+              "schemaVersion": "0.0.1"
+            }
+          },
+          "model": {
+            "artifactType": {
+              "schemaTitle": "system.Model",
+              "schemaVersion": "0.0.1"
+            }
+          }
+        },
+        "parameters": {
+          "pr_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          },
+          "roc_auc": {
+            "parameterType": "NUMBER_DOUBLE"
+          }
+        }
+      }
+    },
+    "comp-validate-data": {
+      "executorLabel": "exec-validate-data",
+      "inputDefinitions": {
+        "parameters": {
+          "dataset": {
+            "parameterType": "STRING"
+          },
+          "min_max_date": {
+            "parameterType": "STRING"
+          },
+          "project": {
+            "parameterType": "STRING"
+          },
+          "table": {
+            "parameterType": "STRING"
+          }
+        }
+      },
+      "outputDefinitions": {
+        "artifacts": {
+          "metrics": {
+            "artifactType": {
+              "schemaTitle": "system.Metrics",
+              "schemaVersion": "0.0.1"
+            }
+          }
+        },
+        "parameters": {
+          "Output": {
+            "parameterType": "BOOLEAN"
+          }
+        }
+      }
+    }
+  },
+  "defaultPipelineRoot": "gs://your-gcp-project-id-bakeoff/pipeline-root",
+  "deploymentSpec": {
+    "executors": {
+      "exec-gate": {
+        "container": {
+          "args": [
+            "--executor_input",
+            "{{$}}",
+            "--function_to_execute",
+            "gate"
+          ],
+          "command": [
+            "sh",
+            "-c",
+            "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"$0\" \"$@\"\n",
+            "sh",
+            "-ec",
+            "program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\" > \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n",
+            "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef gate(project: str, region: str, model_name: str, new_pr_auc: float, margin: float\n         ) -> NamedTuple(\"Gate\", [(\"promote\", bool), (\"reason\", str), (\"champion_pr_auc\", float)]):\n    from google.cloud import aiplatform\n\n    from bakeoff import mlops\n    aiplatform.init(project=project, location=region)\n    champion = None\n    existing = aiplatform.Model.list(filter=f'display_name=\"{model_name}\"')\n    if existing:\n        try:\n            champ = aiplatform.Model(model_name=f\"{existing[0].resource_name}@champion\")\n            champion = int(champ.labels[\"pr_auc_e4\"]) / 1e4\n        except Exception:  # noqa: BLE001  no champion alias yet\n            champion = None\n    promote, reason = mlops.gate_decision(new_pr_auc, champion, margin)\n    return (promote, reason, -1.0 if champion is None else champion)\n\n"
+          ],
+          "image": "us-central1-docker.pkg.dev/your-gcp-project-id/bakeoff-images/pipeline-base:v3"
+        }
+      },
+      "exec-register": {
+        "container": {
+          "args": [
+            "--executor_input",
+            "{{$}}",
+            "--function_to_execute",
+            "register"
+          ],
+          "command": [
+            "sh",
+            "-c",
+            "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"$0\" \"$@\"\n",
+            "sh",
+            "-ec",
+            "program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\" > \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n",
+            "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef register(project: str, region: str, model_name: str, serving_image: str, promote: bool,\n             pr_auc: float, roc_auc: float, reason: str, model: Input[Model]) -> str:\n    from google.cloud import aiplatform\n    aiplatform.init(project=project, location=region)\n    existing = aiplatform.Model.list(filter=f'display_name=\"{model_name}\"')\n    parent = existing[0].resource_name if existing else None\n    uploaded = aiplatform.Model.upload(\n        display_name=model_name, artifact_uri=model.uri, serving_container_image_uri=serving_image,\n        serving_container_predict_route=\"/predict\", serving_container_health_route=\"/health\",\n        serving_container_ports=[8080], parent_model=parent, is_default_version=promote,\n        version_aliases=[\"champion\"] if promote else [\"challenger\"],\n        version_description=f\"PR-AUC {pr_auc:.4f}, ROC-AUC {roc_auc:.4f}. Gate: {reason}\",\n        labels={\"pr_auc_e4\": str(round(pr_auc * 1e4)), \"roc_auc_e4\": str(round(roc_auc * 1e4))})\n    return f\"{uploaded.resource_name}@{uploaded.version_id}\"\n\n"
+          ],
+          "image": "us-central1-docker.pkg.dev/your-gcp-project-id/bakeoff-images/pipeline-base:v3"
+        }
+      },
+      "exec-train": {
+        "container": {
+          "args": [
+            "--executor_input",
+            "{{$}}",
+            "--function_to_execute",
+            "train"
+          ],
+          "command": [
+            "sh",
+            "-c",
+            "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"$0\" \"$@\"\n",
+            "sh",
+            "-ec",
+            "program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\" > \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n",
+            "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef train(project: str, dataset: str, table: str, train_end: str, model: Output[Model],\n          metrics: Output[Metrics]) -> NamedTuple(\"Out\", [(\"pr_auc\", float), (\"roc_auc\", float)]):\n    import json\n    import os\n\n    import joblib\n    from google.cloud import bigquery\n\n    from bakeoff import mlops\n    df = bigquery.Client(project=project).query(f\"SELECT * FROM `{project}.{dataset}.{table}`\").to_dataframe()\n    fitted, m = mlops.train_and_evaluate(df, train_end)\n    os.makedirs(model.path, exist_ok=True)\n    joblib.dump(fitted, os.path.join(model.path, \"model.joblib\"))\n    with open(os.path.join(model.path, \"meta.json\"), \"w\") as fh:\n        json.dump({\"features\": mlops.FEATURES, \"numeric\": mlops.NUMERIC, \"metrics\": m, \"train_end\": train_end}, fh)\n    for k, v in m.items():\n        metrics.log_metric(k, float(v))\n    return (m[\"pr_auc\"], m[\"roc_auc\"])\n\n"
+          ],
+          "image": "us-central1-docker.pkg.dev/your-gcp-project-id/bakeoff-images/pipeline-base:v3"
+        }
+      },
+      "exec-validate-data": {
+        "container": {
+          "args": [
+            "--executor_input",
+            "{{$}}",
+            "--function_to_execute",
+            "validate_data"
+          ],
+          "command": [
+            "sh",
+            "-c",
+            "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"$0\" \"$@\"\n",
+            "sh",
+            "-ec",
+            "program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\" > \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n",
+            "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef validate_data(project: str, dataset: str, table: str, min_max_date: str,\n                  metrics: Output[Metrics]) -> bool:\n    from google.cloud import bigquery\n\n    from bakeoff import mlops\n    df = bigquery.Client(project=project).query(f\"SELECT * FROM `{project}.{dataset}.{table}`\").to_dataframe()\n    problems = mlops.check_training_data(df, min_max_date)\n    metrics.log_metric(\"rows\", float(len(df)))\n    metrics.log_metric(\"label_rate\", float(df[\"label\"].mean()))\n    metrics.log_metric(\"violations\", float(len(problems)))\n    if problems:\n        raise RuntimeError(\"Data contract violated: \" + \"; \".join(problems))\n    return True\n\n"
+          ],
+          "image": "us-central1-docker.pkg.dev/your-gcp-project-id/bakeoff-images/pipeline-base:v3"
+        }
+      }
+    }
+  },
+  "pipelineInfo": {
+    "name": "repeat-purchase-retrain"
+  },
+  "root": {
+    "dag": {
+      "tasks": {
+        "gate": {
+          "cachingOptions": {
+            "enableCache": true
+          },
+          "componentRef": {
+            "name": "comp-gate"
+          },
+          "dependentTasks": [
+            "train"
+          ],
+          "inputs": {
+            "parameters": {
+              "margin": {
+                "componentInputParameter": "margin"
+              },
+              "model_name": {
+                "componentInputParameter": "model_name"
+              },
+              "new_pr_auc": {
+                "taskOutputParameter": {
+                  "outputParameterKey": "pr_auc",
+                  "producerTask": "train"
+                }
+              },
+              "project": {
+                "componentInputParameter": "project"
+              },
+              "region": {
+                "componentInputParameter": "region"
+              }
+            }
+          },
+          "taskInfo": {
+            "name": "gate"
+          }
+        },
+        "register": {
+          "cachingOptions": {
+            "enableCache": true
+          },
+          "componentRef": {
+            "name": "comp-register"
+          },
+          "dependentTasks": [
+            "gate",
+            "train"
+          ],
+          "inputs": {
+            "artifacts": {
+              "model": {
+                "taskOutputArtifact": {
+                  "outputArtifactKey": "model",
+                  "producerTask": "train"
+                }
+              }
+            },
+            "parameters": {
+              "model_name": {
+                "componentInputParameter": "model_name"
+              },
+              "pr_auc": {
+                "taskOutputParameter": {
+                  "outputParameterKey": "pr_auc",
+                  "producerTask": "train"
+                }
+              },
+              "project": {
+                "componentInputParameter": "project"
+              },
+              "promote": {
+                "taskOutputParameter": {
+                  "outputParameterKey": "promote",
+                  "producerTask": "gate"
+                }
+              },
+              "reason": {
+                "taskOutputParameter": {
+                  "outputParameterKey": "reason",
+                  "producerTask": "gate"
+                }
+              },
+              "region": {
+                "componentInputParameter": "region"
+              },
+              "roc_auc": {
+                "taskOutputParameter": {
+                  "outputParameterKey": "roc_auc",
+                  "producerTask": "train"
+                }
+              },
+              "serving_image": {
+                "componentInputParameter": "serving_image"
+              }
+            }
+          },
+          "taskInfo": {
+            "name": "register"
+          }
+        },
+        "train": {
+          "cachingOptions": {
+            "enableCache": true
+          },
+          "componentRef": {
+            "name": "comp-train"
+          },
+          "dependentTasks": [
+            "validate-data"
+          ],
+          "inputs": {
+            "parameters": {
+              "dataset": {
+                "componentInputParameter": "dataset"
+              },
+              "project": {
+                "componentInputParameter": "project"
+              },
+              "table": {
+                "componentInputParameter": "table"
+              },
+              "train_end": {
+                "componentInputParameter": "train_end"
+              }
+            }
+          },
+          "taskInfo": {
+            "name": "train"
+          }
+        },
+        "validate-data": {
+          "cachingOptions": {
+            "enableCache": true
+          },
+          "componentRef": {
+            "name": "comp-validate-data"
+          },
+          "inputs": {
+            "parameters": {
+              "dataset": {
+                "componentInputParameter": "dataset"
+              },
+              "min_max_date": {
+                "componentInputParameter": "min_max_date"
+              },
+              "project": {
+                "componentInputParameter": "project"
+              },
+              "table": {
+                "componentInputParameter": "table"
+              }
+            }
+          },
+          "taskInfo": {
+            "name": "validate-data"
+          }
+        }
+      }
+    },
+    "inputDefinitions": {
+      "parameters": {
+        "dataset": {
+          "defaultValue": "bakeoff_features",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "margin": {
+          "defaultValue": 0.005,
+          "isOptional": true,
+          "parameterType": "NUMBER_DOUBLE"
+        },
+        "min_max_date": {
+          "defaultValue": "2026-08-01",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "model_name": {
+          "defaultValue": "bakeoff-repeat-purchase",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "project": {
+          "defaultValue": "your-gcp-project-id",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "region": {
+          "defaultValue": "us-central1",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "serving_image": {
+          "defaultValue": "us-central1-docker.pkg.dev/your-gcp-project-id/bakeoff-images/repeat-serving:v3",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "table": {
+          "defaultValue": "repeat_purchase",
+          "isOptional": true,
+          "parameterType": "STRING"
+        },
+        "train_end": {
+          "defaultValue": "2026-03-31",
+          "isOptional": true,
+          "parameterType": "STRING"
+        }
+      }
+    }
+  },
+  "schemaVersion": "2.1.0",
+  "sdkVersion": "kfp-2.18.2"
+}

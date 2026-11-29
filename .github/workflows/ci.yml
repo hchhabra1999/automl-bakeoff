@@ -1,0 +1,22 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install (Python 3.12, pinned by .python-version)
+        run: uv sync --group mlops
+      - name: Lint
+        run: uv run ruff check .
+      - name: Unit tests (no cloud access needed)
+        run: uv run pytest -q
+      - name: Compile the Vertex pipeline
+        run: uv run python -m pipelines.repeat_purchase_pipeline compile
+      - name: Terraform format and validate
+        uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra fmt -check && terraform -chdir=infra init -backend=false && terraform -chdir=infra validate

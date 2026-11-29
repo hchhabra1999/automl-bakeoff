@@ -1,0 +1,16 @@
+# Builds the pipeline-component image and the serving image into Artifact Registry.
+# Run: gcloud builds submit --config=cloudbuild.yaml --project=<project> .
+substitutions:
+  _TAG: v3
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "pipelines/Dockerfile", "-t",
+           "us-central1-docker.pkg.dev/$PROJECT_ID/bakeoff-images/pipeline-base:${_TAG}", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t",
+           "us-central1-docker.pkg.dev/$PROJECT_ID/bakeoff-images/repeat-serving:${_TAG}", "serving"]
+images:
+  - us-central1-docker.pkg.dev/$PROJECT_ID/bakeoff-images/pipeline-base:${_TAG}
+  - us-central1-docker.pkg.dev/$PROJECT_ID/bakeoff-images/repeat-serving:${_TAG}
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -1,0 +1,44 @@
+# secrets - never commit
+*.json
+!pipelines/*.json
+!pyproject.json
+.env
+.env.*
+*.pem
+*.key
+**/service_account*
+**/*credentials*
+
+# python / env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# terraform
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfvars
+!infra/*.tfvars.example
+
+# results (regenerable)
+results/*
+!results/.gitkeep
+
+# local tooling
+.bin/
+
+# saved terraform plans can embed values
+infra/tfplan*
+
+.uv-cache/
+.uv-python/
+
+# macOS and local tooling
+.DS_Store
+**/.DS_Store
+
+# personal notes that should not be public (project number, resume-site snippets)
+infra/PROJECT.md
+docs/resume-entry.md

@@ -1,0 +1,14 @@
+.venv/
+.uv-cache/
+.uv-python/
+.bin/
+.git/
+results/
+infra/.terraform/
+infra/*.tfstate*
+infra/tfplan*
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.json
+!pipelines/*.json

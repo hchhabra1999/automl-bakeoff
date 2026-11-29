@@ -1,0 +1,27 @@
+[project]
+name = "automl-bakeoff"
+version = "0.1.0"
+description = "AutoML bake-off (Vertex AI AutoML, BigQuery ML, AutoGluon, hand-built scikit-learn ML): a small synthetic-data benchmark productionised with Vertex AI Pipelines, then a scaling study on NYC taxi data"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "google-cloud-bigquery>=3.25",
+  "google-cloud-aiplatform>=1.60",
+  "google-cloud-storage>=2.18",
+  "pandas>=2.2",
+  "pyarrow>=16",
+  "scikit-learn>=1.5",
+  "db-dtypes>=1.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+agent = ["google-genai>=1.0"]  # optional AutoML-ops agent
+mlops = ["kfp>=2.8", "fastapi>=0.115", "joblib>=1.4"]  # pipeline compile + serving tests
+
+[tool.ruff]
+line-length = 100
+exclude = [".venv", ".uv-cache", ".uv-python", ".bin", "results"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
