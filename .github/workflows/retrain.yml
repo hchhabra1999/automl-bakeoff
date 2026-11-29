@@ -1,9 +1,11 @@
 name: scheduled-retrain
-# Runs the Vertex AI pipeline weekly using Workload Identity Federation (no stored keys).
+# Runs the Vertex AI pipeline using Workload Identity Federation (no stored keys). Manual trigger only.
 # One-time setup: set repo variables GCP_WIF_PROVIDER and GCP_SERVICE_ACCOUNT (see docs/CICD.md).
+# The weekly schedule is switched off on purpose: this project's cloud setup is not wired to GitHub, so a scheduled run
+# would only fail. To run it weekly again once the setup is done, uncomment the two lines below.
 on:
-  schedule:
-    - cron: "0 6 * * 1"
+  # schedule:
+  #   - cron: "0 6 * * 1"
   workflow_dispatch:
 permissions:
   contents: read

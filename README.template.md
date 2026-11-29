@@ -353,7 +353,7 @@ flowchart LR
 - **Serving:** batch prediction by default; a custom container for a short-lived online endpoint.
 - **Drift monitoring** (`pipelines/monitor.py`): population stability index per feature against the training period.
 - **Infrastructure as code** (`infra/`): Terraform for the bucket, datasets, registry, service account and IAM (least privilege, no keys).
-- **CI/CD** (`.github/workflows/`, [`docs/CICD.md`](docs/CICD.md)): lint, tests, pipeline compile and `terraform validate` on pull requests, and a weekly retrain using Workload Identity Federation. Written and validated locally, **never run against a real GitHub repository**.
+- **CI/CD** (`.github/workflows/`, [`docs/CICD.md`](docs/CICD.md)): lint, tests, pipeline compile and `terraform validate` on pull requests, and a manually triggered retrain using Workload Identity Federation (the weekly schedule is switched off until the one-time cloud setup is done). Written and validated locally, **never run against a real cloud setup**.
 - **AutoML-ops agent** (`agent/`): tools to read results, check drift and start cheap runs behind a cost guardrail.
 
 </details>
