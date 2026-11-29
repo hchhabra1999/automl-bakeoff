@@ -411,3 +411,9 @@ uv run pytest
 ```
 
 Phase 1 is reproduced with the `bakeoff.*` and `contenders.*` modules (see [`docs/CICD.md`](docs/CICD.md) and the module docstrings).
+
+<sub>[↑ back to top](#automl-bake-off-when-is-automl-actually-worth-it)</sub>
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
